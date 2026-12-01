@@ -1,21 +1,29 @@
 
-name: Build CART3R Fabric mod
+name: Build CART3R Fabric Mod
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches:
+      - main
+      - master
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Download repository
+        uses: actions/checkout@v4
 
       - name: Extract source ZIP
         run: |
-          mkdir source
+          mkdir -p source
           unzip -o cart3r-trigger-assist-26.2-v2-source.zip -d source
+
+      - name: Fix Fabric Loom version
+        run: |
+          sed -i 's/loom_version=1.17.0/loom_version=1.17.4/' source/gradle.properties
 
       - name: Set up Java 25
         uses: actions/setup-java@v4
