@@ -44,9 +44,18 @@ jobs:
       - name: Build SmoothWeb
         run: |
           cd "$PROJECT_DIR"
+          echo "===== BUILD FILE ====="
+          cat build.gradle
+          echo "===== GRADLE PROPERTIES ====="
+          cat gradle.properties
+          echo "===== FABRIC MOD JSON ====="
+          cat src/main/resources/fabric.mod.json
+          echo "===== JAVA SOURCE ====="
+          find src/main/java -type f -name '*.java' -print -exec cat {} \;
           gradle --no-daemon clean build
 
       - name: Upload SmoothWeb JAR
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: smoothweb-26.2
