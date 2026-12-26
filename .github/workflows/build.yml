@@ -52,12 +52,10 @@ jobs:
             -e 's/client\.setScreen(/client.gui.setScreen(/g' \
             -e 's/this\.minecraft\.setScreen(/this.minecraft.gui.setScreen(/g'
           sed -i 's/"key\.categories\.smoothweb"/KeyMapping.Category.MISC/' src/main/java/com/greeky/smoothweb/SmoothWebClient.java
-          sed -i 's/implementation "net\.fabricmc\.fabric-api:/modImplementation "net.fabricmc.fabric-api:/' build.gradle
-          sed -i 's/implementation "net\.fabricmc:fabric-loader:/modImplementation "net.fabricmc:fabric-loader:/' build.gradle
           echo "===== PATCHED KEY MAPPING AND SCREEN CALLS ====="
           grep -R -nE 'KeyMappingHelper|gui\.screen\(\)|gui\.setScreen|Category.MISC' src/main/java
-          echo "===== PATCHED DEPENDENCIES ====="
-          grep -n 'modImplementation' build.gradle
+          echo "===== EXISTING LOOM DEPENDENCIES ====="
+          grep -n 'fabric-api\|fabric-loader' build.gradle
 
       - name: Build SmoothWeb
         run: |
