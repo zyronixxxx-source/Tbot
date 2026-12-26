@@ -52,7 +52,8 @@ jobs:
             -e 's/client\.setScreen(/client.gui.setScreen(/g' \
             -e 's/this\.minecraft\.setScreen(/this.minecraft.gui.setScreen(/g'
           sed -i 's/"key\.categories\.smoothweb"/KeyMapping.Category.MISC/' src/main/java/com/greeky/smoothweb/SmoothWebClient.java
-          # Ensure Loom is applied; otherwise Fabric's modImplementation configuration is unavailable.
+          # Normalize Fabric dependency configurations for this build environment.
+          sed -i 's/modImplementation/implementation/g; s/modCompileOnly/compileOnly/g' build.gradle
           if ! grep -q "fabric-loom" build.gradle; then
             sed -i "/^plugins[[:space:]]*{/a\\    id 'fabric-loom' version '1.19.7'" build.gradle
           fi
