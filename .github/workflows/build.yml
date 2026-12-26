@@ -20,10 +20,10 @@ jobs:
       - name: Extract SmoothWeb source
         run: |
           mkdir -p source
-          unzip -o smoothweb-26.2-2.6.1.zip -d source
+          unzip -o smoothweb-26.2-2.6.2.zip -d source
           PROJECT_DIR="$(find source -type f -name build.gradle -print -quit | xargs dirname)"
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Could not find build.gradle in smoothweb-26.2-2.6.1.zip"
+            echo "Could not find build.gradle in smoothweb-26.2-2.6.2.zip"
             find source -maxdepth 4 -type f
             exit 1
           fi
