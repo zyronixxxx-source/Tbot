@@ -52,6 +52,10 @@ jobs:
             -e 's/client\.setScreen(/client.gui.setScreen(/g' \
             -e 's/this\.minecraft\.setScreen(/this.minecraft.gui.setScreen(/g'
           sed -i 's/"key\.categories\.smoothweb"/KeyMapping.Category.MISC/' src/main/java/com/greeky/smoothweb/SmoothWebClient.java
+          # Ensure Loom is applied; otherwise Fabric's modImplementation configuration is unavailable.
+          if ! grep -q "fabric-loom" build.gradle; then
+            sed -i "/^plugins[[:space:]]*{/a\\    id 'fabric-loom' version '1.19.7'" build.gradle
+          fi
           echo "===== PATCHED KEY MAPPING AND SCREEN CALLS ====="
           grep -R -nE 'KeyMappingHelper|gui\.screen\(\)|gui\.setScreen|Category.MISC' src/main/java
           echo "===== EXISTING LOOM DEPENDENCIES ====="
