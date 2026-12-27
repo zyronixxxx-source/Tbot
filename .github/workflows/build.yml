@@ -21,12 +21,16 @@ jobs:
         run: |
           mkdir -p source
           unzip -o "webmaster-fabric-26.2.zip" -d source
-          PROJECT_DIR="$(find source -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print -quit | xargs -r dirname)"
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Could not find build.gradle or build.gradle.kts in webmaster-fabric-26.2.zip"
-            find source -maxdepth 5 -type f
+          PROJECT_FILE="$(find source -type f -name build.gradle -print -quit)"
+          if [ -z "$PROJECT_FILE" ]; then
+            PROJECT_FILE="$(find source -type f -name build.gradle.kts -print -quit)"
+          fi
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "No Gradle build file found. Archive contents:"
+            find source -maxdepth 6 -type f
             exit 1
           fi
+          PROJECT_DIR="$(dirname "$PROJECT_FILE")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Building project in: $PROJECT_DIR"
 
