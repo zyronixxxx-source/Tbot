@@ -50,6 +50,7 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           sed -i 's/version "${project.loom_version}"/version "1.19.4"/' build.gradle
+          sed -i 's/registerKeyBinding/registerKeyMapping/g' src/main/java/com/webmaster/WebMasterClient.java
           gradle --no-daemon clean build
 
       - name: Upload Webmaster JAR
