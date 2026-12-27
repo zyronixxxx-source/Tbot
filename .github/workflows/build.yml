@@ -49,10 +49,7 @@ jobs:
       - name: Build Webmaster
         run: |
           cd "$PROJECT_DIR"
-          echo "===== build.gradle ====="
-          cat build.gradle
-          echo "===== gradle.properties ====="
-          cat gradle.properties
+          sed -i 's/version "${project.loom_version}"/version "1.19.4"/' build.gradle
           gradle --no-daemon clean build
 
       - name: Upload Webmaster JAR
