@@ -49,6 +49,10 @@ jobs:
       - name: Build Webmaster
         run: |
           cd "$PROJECT_DIR"
+          echo "===== build.gradle ====="
+          cat build.gradle
+          echo "===== gradle.properties ====="
+          cat gradle.properties
           gradle --no-daemon clean build
 
       - name: Upload Webmaster JAR
