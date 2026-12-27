@@ -1,4 +1,4 @@
-name: Build SmoothWeb Fabric Mod
+name: Build Webmaster Fabric Mod
 
 on:
   workflow_dispatch:
@@ -17,17 +17,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract SmoothWeb source
+      - name: Extract Webmaster source
         run: |
           mkdir -p source
-          unzip -o "smoothweb-26.2-2.6.2 (1).zip" -d source
-          PROJECT_DIR="$(find source -type f -name build.gradle -print -quit | xargs dirname)"
+          unzip -o "webmaster-fabric-26.2.zip" -d source
+          PROJECT_DIR="$(find source -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print -quit | xargs -r dirname)"
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Could not find build.gradle in smoothweb-26.2-2.6.2 (1).zip"
-            find source -maxdepth 4 -type f
+            echo "Could not find build.gradle or build.gradle.kts in webmaster-fabric-26.2.zip"
+            find source -maxdepth 5 -type f
             exit 1
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Building project in: $PROJECT_DIR"
 
       - name: Set up Java 25
         uses: actions/setup-java@v4
@@ -41,38 +42,16 @@ jobs:
         with:
           gradle-version: '9.8.0'
 
-      - name: Patch Minecraft 26.2 API changes
-        run: |
-          cd "$PROJECT_DIR"
-          # Fabric's 26.2 key mapping API was renamed.
-          find src/main/java -name '*.java' -print0 | xargs -0 sed -i \
-            -e 's/net\.fabricmc\.fabric\.api\.client\.keybinding\.v1\.KeyBindingHelper/net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper/g' \
-            -e 's/KeyBindingHelper\.registerKeyBinding/KeyMappingHelper.registerKeyMapping/g' \
-            -e 's/client\.screen/client.gui.screen()/g' \
-            -e 's/client\.setScreen(/client.gui.setScreen(/g' \
-            -e 's/this\.minecraft\.setScreen(/this.minecraft.gui.setScreen(/g'
-          sed -i 's/"key\.categories\.smoothweb"/KeyMapping.Category.MISC/' src/main/java/com/greeky/smoothweb/SmoothWebClient.java
-          # Normalize Fabric dependency configurations for this build environment.
-          sed -i 's/modImplementation/implementation/g; s/modCompileOnly/compileOnly/g' build.gradle
-          if ! grep -q "fabric-loom" build.gradle; then
-            sed -i "/^plugins[[:space:]]*{/a\\    id 'fabric-loom' version '1.19.7'" build.gradle
-          fi
-          echo "===== PATCHED KEY MAPPING AND SCREEN CALLS ====="
-          grep -R -nE 'KeyMappingHelper|gui\.screen\(\)|gui\.setScreen|Category.MISC' src/main/java
-          echo "===== BUILD.GRADLE ====="
-          cat build.gradle
-          echo "===== EXISTING LOOM DEPENDENCIES ====="
-          grep -n 'fabric-api\|fabric-loader' build.gradle
-
-      - name: Build SmoothWeb
+      - name: Build Webmaster
         run: |
           cd "$PROJECT_DIR"
           gradle --no-daemon clean build
 
-      - name: Upload SmoothWeb JAR
+      - name: Upload Webmaster JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: smoothweb-26.2
-          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          name: webmaster-fabric-26.2
+          path: |
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
           if-no-files-found: error
