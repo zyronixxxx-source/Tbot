@@ -20,7 +20,7 @@ jobs:
       - name: Extract Webmaster source
         run: |
           mkdir -p source
-          unzip -o "webmaster-fabric-26.2.zip" -d source
+          unzip -o "WebMaster-26.2-source (3).zip" -d source
           PROJECT_FILE="$(find source -type f -name build.gradle -print -quit)"
           if [ -z "$PROJECT_FILE" ]; then
             PROJECT_FILE="$(find source -type f -name build.gradle.kts -print -quit)"
